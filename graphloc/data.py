@@ -76,6 +76,20 @@ def main() -> int:
     print(f"Gold test files per instance:   mean {sub['gold_test_files'].map(len).mean():.2f}, "
           f"max {sub['gold_test_files'].map(len).max()}")
     print(f"Date range: {sub['created_at'].min().date()} to {sub['created_at'].max().date()}")
+
+    # Save per-repo counts so the README table comes from a file, not by hand.
+    table = df_all.groupby("repo").agg(
+        instances=("instance_id", "size"),
+        gold_files_mean=("gold_files", lambda s: round(s.map(len).mean(), 2)),
+        gold_files_max=("gold_files", lambda s: s.map(len).max()),
+        first=("created_at", lambda s: s.min().date()),
+        last=("created_at", lambda s: s.max().date()),
+    ).sort_values("instances", ascending=False)
+    table["dev_repo"] = table.index.isin(chosen)
+    out = ROOT / "results" / "dataset_counts.csv"
+    out.parent.mkdir(exist_ok=True)
+    table.to_csv(out)
+    print(f"Wrote {out.relative_to(ROOT)}")
     return 0
 
 

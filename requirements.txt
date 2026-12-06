@@ -1,0 +1,11 @@
+# Python 3.11. Pinned for reproducibility.
+# B3 (sentence-transformers) is optional and not installed yet; we will ask before adding it.
+matplotlib==3.11.2
+networkx==3.6.1
+numpy==2.4.6
+pandas==3.1.2
+pyarrow==26.0.1
+pytest==9.2.0
+PyYAML==6.0.4
+rank-bm25==0.2.2
+requests==2.34.2

@@ -145,7 +145,6 @@ analysis/
   figures.py       charts for this README, made from results/*.csv
 results/           committed CSV outputs and figures (every number above comes from here)
 tests/             pytest unit tests
-LEARNING.md        plain-English notes on how each part works
 ```
 
 ## Limitations

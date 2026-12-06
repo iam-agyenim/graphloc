@@ -9,11 +9,15 @@ data:
   cache_dir: data        # downloaded parquet + derived files (git-ignored)
   repos_dir: data/repos  # cached clones (git-ignored)
 
-# Start with three smaller repos; add django / scikit-learn after end-to-end works.
+# Development repos: small, used to build and debug the pipeline end to end.
 repos:
   - pallets/flask
   - psf/requests
   - pytest-dev/pytest
+
+# Final evaluation uses ALL 12 SWE-bench Lite repos (300 instances), decided
+# 2026-12-06, so the repo choice cannot be tuned toward a result.
+final_eval_all_repos: true
 
 splits:
   time_dev_fraction: 0.7   # earliest 70% by created_at = dev, latest 30% = test

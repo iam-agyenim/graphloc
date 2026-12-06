@@ -9,6 +9,7 @@ For each file we extract:
 from __future__ import annotations
 
 import ast
+import sys
 from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 
@@ -70,6 +71,9 @@ def _resolve_relative(current: str, is_package: bool, level: int, module: str | 
     if module:
         pkg = pkg + module.split(".")
     return ".".join(pkg)
+
+
+sys.setrecursionlimit(max(sys.getrecursionlimit(), 10000))
 
 
 class _Visitor(ast.NodeVisitor):
@@ -134,10 +138,11 @@ def parse_file(path: str, source: str, all_paths: set[str]) -> FileInfo:
     info = FileInfo(path, module_name(path, all_paths), path.endswith("__init__.py"))
     try:
         tree = ast.parse(source)
-    except (SyntaxError, ValueError):
-        info.parse_ok = False
-        return info
-    _Visitor(info).visit(tree)
+        _Visitor(info).visit(tree)
+    except (SyntaxError, ValueError, RecursionError, MemoryError):
+        # RecursionError: some generated files nest expressions thousands of
+        # levels deep; walking them exceeds Python's recursion limit.
+        return FileInfo(path, info.module, info.is_package, parse_ok=False)
     return info
 
 

@@ -1,0 +1,40 @@
+{
+  "time": {
+    "B1+B2": {
+      "beta": 0.5
+    },
+    "G1": {
+      "k": 20,
+      "damping": 0.5,
+      "same_dir": 0.0,
+      "calls_reverse": 0.0,
+      "lam": 0.5
+    },
+    "G2": {
+      "k": 5,
+      "damping": 0.85,
+      "same_dir": 0.0,
+      "calls_reverse": 0.5,
+      "lam": 0.95
+    }
+  },
+  "random": {
+    "B1+B2": {
+      "beta": 0.5
+    },
+    "G1": {
+      "k": 10,
+      "damping": 0.5,
+      "same_dir": 0.0,
+      "calls_reverse": 0.5,
+      "lam": 0.3
+    },
+    "G2": {
+      "k": 10,
+      "damping": 0.85,
+      "same_dir": 0.2,
+      "calls_reverse": 0.0,
+      "lam": 0.95
+    }
+  }
+}

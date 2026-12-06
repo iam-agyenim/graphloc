@@ -75,3 +75,9 @@ def test_calls_recorded():
 def test_python2_file_is_kept_but_marked():
     info = parse_file("old.py", "print 'hello'\n", set())
     assert info.parse_ok is False and info.module == "old"
+
+
+def test_deeply_nested_file_is_kept_but_marked():
+    src = "x = " + "(" * 3000 + "1" + ")" * 3000 + "\n"
+    info = parse_file("deep.py", src, set())
+    assert info.module == "deep"  # still a node; parse_ok may be False

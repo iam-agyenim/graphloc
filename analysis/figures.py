@@ -155,11 +155,43 @@ def example_graph(instance_id: str = "pallets__flask-5063") -> None:
     plt.close(fig)
 
 
+def main_results() -> None:
+    """Test-split Acc@1, Acc@5 and MRR per method, with 95% bootstrap CIs."""
+    path = ROOT / "results" / "main.csv"
+    if not path.exists():
+        return
+    df = pd.read_csv(path)
+    metrics = [("acc@1", "Acc@1"), ("acc@5", "Acc@5"), ("mrr", "MRR")]
+    colors = [BLUE, ORANGE, AQUA]
+    fig, ax = plt.subplots(figsize=(8.5, 4.6))
+    n_m, width = len(metrics), 0.26
+    names = [m.split(" ", 1)[0] + "\n" + m.split(" ", 1)[1] for m in df.method]
+    xs = range(len(df))
+    for j, ((col, label), color) in enumerate(zip(metrics, colors)):
+        pos = [x + (j - 1) * width for x in xs]
+        vals = df[col].to_numpy()
+        err = [vals - df[f"{col}_lo"].to_numpy(), df[f"{col}_hi"].to_numpy() - vals]
+        ax.bar(pos, vals, width - 0.03, color=color, label=label, edgecolor=SURFACE, linewidth=2)
+        ax.errorbar(pos, vals, yerr=err, fmt="none", ecolor=TEXT_2, elinewidth=1, capsize=2.5)
+    _clean(ax, grid_axis="y")
+    ax.set_xticks(list(xs), names, fontsize=8.5)
+    ax.set_ylim(0, 1)
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0], ["0", "0.25", "0.50", "0.75", "1.00"])
+    ax.set_title(f"File-level bug localization, held-out test split (n = {int(df.n[0])})")
+    ax.legend(ncol=3, frameon=False, loc="upper left", fontsize=9)
+    fig.text(0.01, 0.01, "Bars: mean over test issues. Whiskers: 95% bootstrap CI (1,000 resamples). "
+             "Source: results/main.csv", fontsize=8, color=TEXT_2)
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    fig.savefig(OUT / "main_results.png", dpi=200)
+    plt.close(fig)
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     issues_per_repo()
     edge_composition()
     example_graph()
+    main_results()
     for p in sorted(OUT.glob("*.png")):
         print(f"wrote {p.relative_to(ROOT)}")
 

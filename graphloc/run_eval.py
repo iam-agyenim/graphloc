@@ -183,7 +183,8 @@ def main() -> int:
 
     sig = {}
     for graph_name, base_name in [("G1 BM25 + graph", "B1 BM25"),
-                                  ("G2 BM25 + mentions + graph", "B1+B2 BM25 + mentions")]:
+                                  ("G2 BM25 + mentions + graph", "B1+B2 BM25 + mentions"),
+                                  ("B1+B2 BM25 + mentions", "B1 BM25")]:
         a, b = per[base_name], per[graph_name]
         sig[f"{graph_name} vs {base_name}"] = {
             m: {**paired_bootstrap(a[m].to_numpy(), b[m].to_numpy(), n_boot, seed),

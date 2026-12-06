@@ -1,6 +1,6 @@
 PY ?= .venv/bin/python
 
-.PHONY: setup data index index-all figures test
+.PHONY: setup data index index-all features eval figures test all
 
 setup:
 	python3.11 -m venv .venv
@@ -15,10 +15,16 @@ index:
 index-all:
 	$(PY) -m graphloc.build_graphs --all --rebuild
 
+features:
+	$(PY) -m graphloc.features
+
+eval:
+	$(PY) -m graphloc.run_eval
+
 figures:
 	$(PY) -m analysis.figures
 
 test:
 	$(PY) -m pytest -q
 
-# Later milestones: eval, all
+all: data features eval figures test

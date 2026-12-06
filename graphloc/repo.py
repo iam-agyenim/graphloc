@@ -11,7 +11,10 @@ ever pass `base_commit` (the commit before the fix).
 from __future__ import annotations
 
 import subprocess
+import tarfile
 from pathlib import Path
+
+import requests
 
 from graphloc.config import ROOT, load_config
 
@@ -80,8 +83,35 @@ def read_files(path: Path, commit: str, paths: list[str]) -> dict[str, str]:
     return result
 
 
+def snapshot_archive(repo: str, commit: str) -> dict[str, str]:
+    """{path: source} for every .py file, streamed from GitHub's archive of `commit`.
+
+    Nothing is written to disk: the .tar.gz is decompressed as it downloads and
+    only .py files are kept in memory. The archive is GitHub's export of exactly
+    that commit, so the leakage guarantee is the same as reading the clone.
+    """
+    url = f"https://codeload.github.com/{repo}/tar.gz/{commit}"
+    with requests.get(url, stream=True, timeout=300) as resp:
+        resp.raise_for_status()
+        files: dict[str, str] = {}
+        with tarfile.open(fileobj=resp.raw, mode="r|gz") as tf:
+            for m in tf:
+                if m.isfile() and m.name.endswith(".py"):
+                    rel = m.name.split("/", 1)[1]  # drop the "<repo>-<sha>/" prefix
+                    files[rel] = tf.extractfile(m).read().decode("utf-8", errors="replace")
+    return files
+
+
 def snapshot(repo: str, commit: str, cfg: dict | None = None) -> dict[str, str]:
-    """{path: source} for every .py file in `repo` at `commit`."""
+    """{path: source} for every .py file in `repo` at `commit`.
+
+    Uses a local bare clone when one exists (or when data.source is "clone"),
+    otherwise streams the commit archive ("archive" needs almost no disk).
+    """
+    cfg = cfg or load_config()
+    source = cfg["data"].get("source", "auto")
+    if source == "archive" or (source == "auto" and not repo_dir(repo, cfg).exists()):
+        return snapshot_archive(repo, commit)
     path = ensure_clone(repo, cfg)
     if not has_commit(path, commit):
         raise ValueError(f"{repo}: commit {commit} not found in clone")

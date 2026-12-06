@@ -109,6 +109,33 @@ def resolve_calls(infos: dict[str, FileInfo], idx: dict[str, str], unique_names:
     return pairs
 
 
+def structural_edges(files: dict[str, str], infos: dict[str, FileInfo], idx: dict[str, str],
+                     unique_names: bool = True) -> dict[str, set[tuple[str, str]]]:
+    """The directed pairs behind each non-folder edge type.
+
+    imports: (A, B) when A imports B.  calls: (A, B) when a call in A resolves to B.
+    tests:   (T, S) when test file T matches source S by name or imports it.
+    Reverse edges and same-folder edges are derived from these and the paths.
+    """
+    imports = {(a, b) for a, info in infos.items() for b in resolved_imports(info, idx)}
+    calls = resolve_calls(infos, idx, unique_names)
+
+    by_stem: dict[str, list[str]] = defaultdict(list)
+    for p in files:
+        if not is_test_file(p) and not p.endswith("__init__.py"):
+            by_stem[PurePosixPath(p).stem].append(p)
+    imported_by: dict[str, set[str]] = defaultdict(set)
+    for a, b in imports:
+        imported_by[a].add(b)
+    tests: set[tuple[str, str]] = set()
+    for t in files:
+        if is_test_file(t):
+            linked = set(by_stem.get(stem_under_test(t), []))
+            linked |= {s for s in imported_by[t] if not is_test_file(s)}
+            tests |= {(t, s) for s in linked}
+    return {"imports": imports, "calls": calls, "tests": tests}
+
+
 def build_graph(files: dict[str, str], weights: dict[str, float], unique_names: bool = True) -> nx.DiGraph:
     infos = parse_repo(files)
     idx = module_index(infos)
@@ -116,27 +143,16 @@ def build_graph(files: dict[str, str], weights: dict[str, float], unique_names: 
     for path, info in infos.items():
         g.add_node(path, is_test=is_test_file(path), parse_ok=info.parse_ok)
 
-    imports = {p: resolved_imports(info, idx) for p, info in infos.items()}
-    for a, targets in imports.items():
-        for b in targets:
-            _add(g, a, b, "imports", weights["imports"])
-            _add(g, b, a, "imports_reverse", weights["imports_reverse"])
-
-    for a, b in resolve_calls(infos, idx, unique_names):
+    edges = structural_edges(files, infos, idx, unique_names)
+    for a, b in edges["imports"]:
+        _add(g, a, b, "imports", weights["imports"])
+        _add(g, b, a, "imports_reverse", weights["imports_reverse"])
+    for a, b in edges["calls"]:
         _add(g, a, b, "calls", weights["calls"])
         _add(g, b, a, "calls_reverse", weights.get("calls_reverse", 0.0))
-
-    by_stem: dict[str, list[str]] = defaultdict(list)
-    for p in files:
-        if not is_test_file(p) and not p.endswith("__init__.py"):
-            by_stem[PurePosixPath(p).stem].append(p)
-    for t in files:
-        if not is_test_file(t):
-            continue
-        linked = set(by_stem.get(stem_under_test(t), [])) | {s for s in imports[t] if not is_test_file(s)}
-        for s in linked:
-            _add(g, t, s, "tests", weights["tests"])
-            _add(g, s, t, "tests", weights["tests"])
+    for t, s in edges["tests"]:
+        _add(g, t, s, "tests", weights["tests"])
+        _add(g, s, t, "tests", weights["tests"])
 
     by_dir: dict[str, list[str]] = defaultdict(list)
     for p in files:

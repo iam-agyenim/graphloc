@@ -8,6 +8,8 @@ data:
   revision: 6ec7bb89b9342f664a54a6e0a6ea6501d3437cc2  # pinned HF commit (2025-03-03)
   cache_dir: data        # downloaded parquet + derived files (git-ignored)
   repos_dir: data/repos  # cached clones (git-ignored)
+  source: auto           # auto: use a clone if present, else stream the commit archive from GitHub
+  features_dir: data/features  # compact per-issue features for evaluation (git-ignored)
 
 # Development repos: small, used to build and debug the pipeline end to end.
 repos:

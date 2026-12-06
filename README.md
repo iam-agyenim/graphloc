@@ -155,8 +155,7 @@ tests/             pytest unit tests
 - **Tuning:** weights tuned on older issues may not transfer to newer ones. The time split exists to measure exactly this.
 
 ## Credit
-
-Built by Richmond Agyenim-Boateng with help from AI coding assistants. All experiments were designed, run and checked by me.
+All experiments were designed, run and checked by me.
 
 - **Data:** SWE-bench Lite. C. E. Jimenez, J. Yang, A. Wettig, S. Yao, K. Pei, O. Press, K. Narasimhan. *SWE-bench: Can Language Models Resolve Real-World GitHub Issues?* ICLR 2024.
 - **Libraries:** networkx, rank-bm25, pandas, pyarrow, numpy, matplotlib, PyYAML, requests, pytest.

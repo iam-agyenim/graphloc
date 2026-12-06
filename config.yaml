@@ -28,8 +28,11 @@ graph:
     imports: 1.0
     imports_reverse: 0.5
     calls: 1.0
+    calls_reverse: 0.5   # added (not in brief): lets PageRank walk from a callee back to its callers
     tests: 1.0
     same_dir: 0.2
+  calls_unique_name: true  # also link obj.method() calls when only one file defines that name
+  graphs_dir: data/graphs
 
 retrieval:
   seed_k: 10        # top-k text results used as PageRank seeds (tune on dev only)

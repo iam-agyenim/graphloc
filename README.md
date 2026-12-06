@@ -24,6 +24,10 @@ This project measures whether adding those connections, as a graph over the repo
 
 ## Method
 
+![The fixed file and its graph neighbours in one real issue](results/figures/example_graph.png)
+
+*A real example. The issue `pallets__flask-5063` was fixed in `cli.py` (orange). Text search sees each file on its own; the graph also knows that `cli.py` is linked to `app.py`, `helpers.py` and its own tests. The question is whether those links help rank the right file higher.*
+
 ```mermaid
 flowchart LR
     A[Issue text] --> B[Text retrieval<br/>BM25 + mention boost]
@@ -79,6 +83,8 @@ flowchart LR
 | pallets/flask | 3 | 2021-05 – 2023-04 |
 | **Total** | **300** | |
 
+![Issues per repository](results/figures/issues_per_repo.png)
+
 **Finding:** every one of the 300 gold patches changes exactly **one** source file. For this benchmark, Acc@k and Recall@k are therefore the same number, and multi-file fixes cannot be studied with it.
 
 ### Code graphs (`results/graph_stats.csv`, development repos)
@@ -93,7 +99,9 @@ Median per issue, each graph built from the repository at that issue's `base_com
 
 - **Coverage:** 26 of 26 gold source files are graph nodes, so the graph can reach every correct answer.
 - **Parse failures:** rare, and all caused by Python 2 code. `psf__requests-863` (2012) has 15 such files. Seven pytest issues have one each, a Python 2 example file in pytest's own docs (`doc/en/example/py2py3/test_py2.py`). Those files stay in the graph as nodes, without parsed edges.
-- **Observation:** `same_dir` edges make up about 77% of all edges (median per issue). Their weight is a key value to tune, because they could swamp the more meaningful import and call edges.
+- **Observation:** same-folder links make up more than half of every graph (52–69% of edge links, chart below). Each is weak (weight 0.2), but there are so many that they could swamp the more meaningful import and call edges, so their weight is a key value to tune.
+
+![Edge types in the code graph](results/figures/edge_composition.png)
 
 ### Localization (RQ1)
 
@@ -118,6 +126,7 @@ git clone https://github.com/iam-agyenim/graphloc.git && cd graphloc
 make setup   # virtual environment with pinned dependencies
 make data    # download SWE-bench Lite (pinned revision) → results/dataset_counts.csv
 make index   # clone repos, build one graph per issue → results/graph_stats.csv
+make figures # regenerate the charts in results/figures/ from the CSVs
 make test    # unit tests for gold labels, parser and graph
 ```
 
@@ -132,7 +141,9 @@ graphloc/
   parse.py         AST parser: imports, definitions, calls
   graph.py         file-level graph with typed, weighted edges
   build_graphs.py  build and cache a graph per issue, write stats
-results/           committed CSV outputs (every number above comes from here)
+analysis/
+  figures.py       charts for this README, made from results/*.csv
+results/           committed CSV outputs and figures (every number above comes from here)
 tests/             pytest unit tests
 LEARNING.md        plain-English notes on how each part works
 ```

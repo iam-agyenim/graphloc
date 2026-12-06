@@ -53,7 +53,7 @@ flowchart LR
    | `tests` | test file matches a source file by name or imports it | 1.0 |
    | `same_dir` | files share a folder | 0.2 |
 
-4. **Retrieval methods** *(planned, not implemented yet; `graphloc/retrieve/` is still empty)*.
+4. **Retrieval methods**.
 
    | ID | Method |
    |---|---|
@@ -62,8 +62,8 @@ flowchart LR
    | G1 | B1 results as seeds → personalized PageRank on the graph → weighted combination |
    | G2 | Same as G1, seeded from the best text method |
 
-5. **Evaluation** *(planned)*. Acc@1/3/5, Recall@5/10 and MRR, overall and per repo, with 95% bootstrap confidence intervals (1,000 resamples) and paired significance tests. Weights, k, λ and damping are tuned **only** on the dev split.
-6. **Time-based split** *(set in `config.yaml`; used once evaluation exists)*. Issues are sorted by creation date: the earliest 70% are used for tuning, and the latest 30% are held out for reporting. This mirrors deployment, where a tool is built on past issues and used on new ones. A random split is reported as a sanity check.
+5. **Evaluation**. Acc@1/3/5, Recall@5/10 and MRR, overall and per repo, with 95% bootstrap confidence intervals (1,000 resamples) and paired significance tests. Weights, k, λ and damping are tuned **only** on the dev split.
+6. **Time-based split**. Issues are sorted by creation date: the earliest 70% are used for tuning, and the latest 30% are held out for reporting. This mirrors deployment, where a tool is built on past issues and used on new ones. A random split is reported as a sanity check.
 
 ## Results
 
